@@ -8,6 +8,9 @@ from reclamations import DOSSIER, create_app
 
 PORT = 5050
 
+# Module-level Flask instance — gunicorn imports this as `app:app`.
+app = create_app()
+
 
 def adresse_reseau() -> str:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -19,7 +22,6 @@ def adresse_reseau() -> str:
 
 
 def main() -> None:
-    app = create_app()
     base_url = app.config["BASE_URL"] or f"http://{adresse_reseau()}:{PORT}"
     app.config["BASE_URL"] = base_url
 
