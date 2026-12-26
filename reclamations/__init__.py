@@ -1,4 +1,5 @@
 import json
+import os
 import secrets
 from datetime import timedelta
 from pathlib import Path
@@ -25,18 +26,54 @@ ZONES = {
     "couloirs": "Couloirs",
 }
 
+# Static fallback password. Change this value if you are not using
+# the ADMIN_PASSWORD environment variable on Render.
+DEFAULT_ADMIN_PASSWORD = "admin2026+"
+
 
 def charger_config() -> dict:
-    if not CONFIG.exists():
-        cfg = {
-            "admin_user": "admin",
-            "admin_password": secrets.token_urlsafe(12),
-            "secret_key": secrets.token_hex(32),
-            "base_url": "",
-        }
+    """Load config from config.json, falling back to environment variables.
+
+    Priority (highest first):
+      1. Environment variables: ADMIN_USER, ADMIN_PASSWORD, SECRET_KEY, BASE_URL
+      2. Existing config.json values
+      3. Generated / static defaults
+    """
+    cfg = {}
+    if CONFIG.exists():
+        try:
+            cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            cfg = {}
+
+    cfg["admin_user"] = (
+        os.environ.get("ADMIN_USER")
+        or cfg.get("admin_user")
+        or "admin"
+    )
+    cfg["admin_password"] = (
+        os.environ.get("ADMIN_PASSWORD")
+        or cfg.get("admin_password")
+        or DEFAULT_ADMIN_PASSWORD
+    )
+    cfg["secret_key"] = (
+        os.environ.get("SECRET_KEY")
+        or cfg.get("secret_key")
+        or secrets.token_hex(32)
+    )
+    cfg["base_url"] = (
+        os.environ.get("BASE_URL")
+        or cfg.get("base_url")
+        or ""
+    )
+
+    # Persist so local runs and future restarts see the same values.
+    try:
         CONFIG.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-        print(f"Identifiants créés dans {CONFIG}")
-    return json.loads(CONFIG.read_text(encoding="utf-8"))
+    except OSError:
+        pass
+
+    return cfg
 
 
 def create_app() -> Flask:
