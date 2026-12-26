@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Administration</h1>
+<small>Version 3</small>
+{% if erreur %}<p role="alert">{{ erreur }}</p>{% endif %}
+<form class="pile" method="post">
+  <input name="user" placeholder="Identifiant" required autocomplete="username">
+  <input type="password" name="password" placeholder="Mot de passe" required autocomplete="current-password">
+  <button>Se connecter</button>
+</form>
+{% endblock %}

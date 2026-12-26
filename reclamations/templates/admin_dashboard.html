@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Tableau de bord</h1>
+<p>
+  <b>Total : {{ n.values() | sum }}</b> |
+  Nouvelles : {{ n.get('Nouvelle', 0) }} |
+  En cours : {{ n.get('En cours', 0) }} |
+  Résolues : {{ n.get('Résolue', 0) }}
+</p>
+<form>
+  <select name="status">
+    <option value="">Statut</option>
+    {% for x in STATUTS %}
+      <option value="{{ x }}" {{ 'selected' if q.get('status') == x }}>{{ x }}</option>
+    {% endfor %}
+  </select>
+  <select name="category">
+    <option value="">Catégorie</option>
+    {% for x in CATS %}
+      <option value="{{ x }}" {{ 'selected' if q.get('category') == x }}>{{ x }}</option>
+    {% endfor %}
+  </select>
+  <select name="zone">
+    <option value="">Lieu</option>
+    {% for k, v in ZONES.items() %}
+      <option value="{{ k }}" {{ 'selected' if q.get('zone') == k }}>{{ v }}</option>
+    {% endfor %}
+  </select>
+  <input name="q" value="{{ q.get('q', '') }}" placeholder="Mot-clé">
+  <select name="sort">
+    <option value="desc">Plus récentes</option>
+    <option value="asc" {{ 'selected' if q.get('sort') == 'asc' }}>Plus anciennes</option>
+  </select>
+  <button>Filtrer</button>
+</form>
+<p><a href="/admin/export.csv?{{ request.query_string.decode() }}">Exporter en CSV</a></p>
+<div class="scroll">
+  <table>
+    <tr>
+      <th>Numéro</th><th>Date (UTC)</th><th>Catégorie</th><th>Lieu</th><th>Statut</th>
+    </tr>
+    {% for r in lignes %}
+    <tr>
+      <td><a href="/admin/c/{{ r.id }}">{{ r.ref }}</a></td>
+      <td>{{ r.created_at }}</td>
+      <td>{{ r.category }}</td>
+      <td>{{ ZONES[r.zone] }}</td>
+      <td>{{ r.status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

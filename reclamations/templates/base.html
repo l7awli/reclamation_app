@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Réclamations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.admin %}
+  <nav>
+    <a href="/admin">Réclamations</a> |
+    <a href="/admin/qr">QR codes</a>
+    <form method="post" action="/admin/logout" style="display:inline">
+      <button>Déconnexion</button>
+    </form>
+  </nav>
+  {% endif %}
+  {% block contenu %}{% endblock %}
+</body>
+</html>

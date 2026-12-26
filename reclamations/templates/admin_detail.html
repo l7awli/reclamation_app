@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>{{ r.ref }}</h1>
+<p>
+  {{ r.category }}, {{ ZONES[r.zone] }}, {{ r.created_at }} UTC<br>
+  Contact : {{ r.contact or 'anonyme' }}
+</p>
+<p>{{ r.description }}</p>
+{% if r.photo %}
+  <img src="/admin/photo/{{ r.id }}" alt="Photo jointe">
+{% endif %}
+<form class="pile" method="post">
+  <select name="status">
+    {% for s in STATUTS %}
+      <option {{ 'selected' if r.status == s }}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <textarea name="note" placeholder="Note interne">{{ r.note }}</textarea>
+  <button>Enregistrer</button>
+</form>
+{% endblock %}

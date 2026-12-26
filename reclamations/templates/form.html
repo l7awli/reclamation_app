@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Faire une réclamation</h1>
+{% if erreur %}<p role="alert">{{ erreur }}</p>{% endif %}
+{% if ref %}
+  <h2>Réclamation envoyée</h2>
+  <p>Votre numéro de suivi : <strong>{{ ref }}</strong></p>
+  <p><a href="/suivi">Suivre ma réclamation</a></p>
+{% else %}
+<form class="pile" method="post" action="/submit" enctype="multipart/form-data">
+  <label>Catégorie
+    <select name="category" required>
+      <option value="">Choisir</option>
+      {% for c in CATS %}
+        <option {{ 'selected' if f.get('category') == c }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Lieu
+    <select name="zone" required>
+      <option value="">Choisir</option>
+      {% for k, v in ZONES.items() %}
+        <option value="{{ k }}" {{ 'selected' if zone == k }}>{{ v }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Description
+    <textarea name="description" rows="5" minlength="10" maxlength="2000" required>{{ f.get('description', '') }}</textarea>
+  </label>
+  <label><input type="checkbox" name="anonymous" checked> Rester anonyme</label>
+  <label>E-mail ou n° étudiant (décochez « anonyme »)
+    <input name="contact" maxlength="120" value="{{ f.get('contact', '') }}">
+  </label>
+  <label>Photo facultative (3 Mo max)
+    <input type="file" name="photo" accept="image/jpeg,image/png">
+  </label>
+  <button>Envoyer</button>
+</form>
+<p><a href="/suivi">Suivre une réclamation</a></p>
+{% endif %}
+{% endblock %}

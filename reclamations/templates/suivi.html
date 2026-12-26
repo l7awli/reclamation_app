@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Suivi</h1>
+<form>
+  <input name="ref" value="{{ ref }}" placeholder="CI-..." required>
+  <button>Vérifier</button>
+</form>
+{% if ref %}
+  {% if ligne %}
+    <p>Statut : <strong>{{ ligne[0].status }}</strong></p>
+  {% else %}
+    <p>Numéro introuvable.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

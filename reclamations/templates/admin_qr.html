@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>QR codes</h1>
+<p>Adresse encodée : {{ base }}</p>
+{% for k, v in zones.items() %}
+  <h3>{{ v }}</h3>
+  <img width="180" src="/admin/qr/{{ k }}.png" alt="QR {{ v }}"><br>
+  <a download href="/admin/qr/{{ k }}.png">Télécharger</a>
+{% endfor %}
+{% endblock %}
